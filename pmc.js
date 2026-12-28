@@ -20,6 +20,8 @@ function btn(text,fn,cls){var b=el('button',text,cls||'btn');b.type='button';b.o
 function options(sel,list){fill(sel,list.map(function(o){var x=el('option',o[1]);x.value=o[0];return x}))}
 function people(){return users().map(function(u){return[u.id,u.name+' ('+u.id+')']})}
 async function hash(v){var b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('pmc:'+v));return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,'0')}).join('')}
+function hm(v){var p=v.split(':'),h=+p[0];return (h%12||12)+':'+p[1]+(h<12?' AM':' PM')}
+function shiftOf(u){return hm(u.start||'10:30')+' \u2013 '+hm(u.end||'21:00')}
 function openShift(id){return read('pmc_shifts').find(function(s){return s.uid===id&&!s.out})}
 function clockIn(id){if(openShift(id))return;var a=read('pmc_shifts');a.unshift({uid:id,in:Date.now()});save('pmc_shifts',a)}
 function clockOut(id){var a=read('pmc_shifts');a.forEach(function(s){if(s.uid===id&&!s.out)s.out=Date.now()});save('pmc_shifts',a)}
@@ -29,6 +31,8 @@ function totals(id){
   return 'Today: '+dur(t)+' \u00b7 This week: '+dur(w)}
 function status(){
   if(!me)return;var s=openShift(me.id);
+  Q('.sh').forEach(function(e){e.textContent='Your shift: '+shiftOf(me)+' Central'});
+  Q('.shv').forEach(function(e){e.textContent=shiftOf(me)});
   Q('.st').forEach(function(e){e.textContent=s?'On the clock since '+fmt(s.in,TM)+', '+fmt(s.in,DT):'You are clocked out.'});
   Q('.el').forEach(function(e){e.textContent=s?dur(Date.now()-s.in):'Off the clock'});
   Q('.totals').forEach(function(e){e.textContent=totals(me.id)})}
@@ -63,7 +67,10 @@ if(page==='portal'){
       var all=users(),on=all.filter(function(u){return openShift(u.id)}).length,tasks=read('pmc_tasks'),today=day(Date.now());
       var due=tasks.filter(function(t){return t.date===today}),done=due.filter(function(t){return t.done}).length;
       fill($('stats'),[['Employees',all.length],['On the clock',on],["Today's tasks done",done+' / '+due.length],['Inbox messages',read('pmc_inbox').length]].map(function(x){return add(el('div',null,'card'),el('div',String(x[1]),'num'),el('p',x[0]))}));
-      options($('ad'),DEPTS.map(function(d){return[d,d]}))}};
+      options($('ad'),DEPTS.map(function(d){return[d,d]}));options($('su'),people());pick()}};
+  var pick=function(){var u=user($('su').value);$('ss').value=u.start||'10:30';$('se').value=u.end||'21:00'};
+  $('su').onchange=function(){$('sm').textContent='';pick()};
+  $('sf').onsubmit=function(ev){ev.preventDefault();if(!me||!me.owner)return;var a=users(),u=a.find(function(x){return x.id===$('su').value});u.start=$('ss').value;u.end=$('se').value;save('pmc_users',a);if(u.id===me.id){me=u;status()}$('sm').textContent=u.name+': '+shiftOf(u)+' saved.'};
   $('who').onchange=mode;
   $('lf').onsubmit=async function(ev){
     ev.preventDefault();$('e').textContent='';var a=users(),u=a.find(function(x){return x.id===$('who').value}),v=$('p').value;
@@ -73,7 +80,7 @@ if(page==='portal'){
   $('af').onsubmit=async function(ev){
     ev.preventDefault();if(!me||!me.owner)return;var pw=await hash($('ap').value),a=users();
     var n=a.reduce(function(m,u){return Math.max(m,+u.id.slice(4))},0)+1,id='PMC-'+('00'+n).slice(-3);
-    a.push({id:id,name:$('an').value.trim(),title:$('at').value.trim(),dept:$('ad').value,pw:pw});save('pmc_users',a);ev.target.reset();$('am').textContent='Added with ID '+id+'. They can log in on this device.';draw()};
+    a.push({id:id,name:$('an').value.trim(),title:$('at').value.trim(),dept:$('ad').value,pw:pw,start:$('as').value,end:$('ae').value});save('pmc_users',a);ev.target.reset();$('am').textContent='Added with ID '+id+'. They can log in on this device.';draw()};
   $('lo').onclick=function(){S.removeItem('pmc_uid');me=null;draw()};
   draw();
 }
@@ -93,6 +100,7 @@ if(page==='attendance'&&gate()){
 }
 
 if(page==='assignments'&&gate()){
+  status();
   $('assignbox').hidden=!me.owner;$('mybox').hidden=!!me.owner;if(!me.owner){$('ah').textContent='My Assignments';$('md').value=day(Date.now())}options($('tu'),people());$('td').value=day(Date.now());
   var tl=function(){
     var all=read('pmc_tasks'),mine=all.filter(function(t){return me.owner||t.uid===me.id}).sort(function(a,b){return b.date.localeCompare(a.date)});
