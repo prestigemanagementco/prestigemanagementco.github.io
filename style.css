@@ -1,0 +1,34 @@
+:root{--g:#d4a63f;--gl:#f4d67a;--gd:#8a6420;--bg:#000;--card:#0c0a07;--t:#e9dfc8}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--t);font:19px/1.6 "Cormorant Garamond",Georgia,serif}
+nav{position:sticky;top:0;z-index:9;background:rgba(0,0,0,.94);border-bottom:1px solid var(--gd);display:flex;justify-content:center;flex-wrap:wrap;gap:4px 22px;padding:12px}
+nav a{color:var(--g);text-decoration:none;font:500 13px "Cinzel",serif;letter-spacing:2px;text-transform:uppercase}
+nav a:hover{color:var(--gl)}
+header{text-align:center;padding:10px 16px 60px}
+header img{width:min(640px,100%);height:auto;display:block;margin:0 auto}
+h1,h2,h3{font-family:"Cinzel",serif;background:linear-gradient(180deg,var(--gl),var(--g) 55%,var(--gd));-webkit-background-clip:text;background-clip:text;color:transparent}
+h1{font-size:clamp(26px,5vw,44px);letter-spacing:3px;margin-top:18px}
+h2{font-size:clamp(24px,4vw,34px);text-align:center;letter-spacing:3px}
+h3{font-size:21px;letter-spacing:2px;margin-bottom:8px}
+.sub{font-size:22px;max-width:620px;margin:8px auto 26px}
+.btn{display:inline-block;margin:6px;padding:13px 26px;border:1px solid var(--g);color:var(--gl);text-decoration:none;font:700 13px "Cinzel",serif;letter-spacing:2px;text-transform:uppercase}
+.btn.solid{background:linear-gradient(180deg,var(--gl),var(--g));color:#000}
+section{max-width:1000px;margin:0 auto;padding:70px 18px;scroll-margin-top:50px}
+.rule{width:150px;height:1px;background:linear-gradient(90deg,transparent,var(--g),transparent);margin:14px auto 34px}
+.lead{max-width:680px;margin:0 auto;text-align:center;font-size:21px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}
+.card{background:var(--card);border:1px solid var(--gd);outline:1px solid #2b2110;outline-offset:4px;padding:30px 24px;text-align:center}
+.num{font:700 30px "Cinzel",serif;color:var(--g)}
+.flag{max-width:700px;margin:0 auto}
+.hours{font:700 clamp(24px,6vw,40px) "Cinzel",serif;color:var(--gl);margin:10px 0}
+footer{border-top:1px solid var(--gd);text-align:center;padding:36px 16px;color:var(--g);font:500 13px/2.2 "Cinzel",serif;letter-spacing:2px}
+
+input,textarea{width:100%;background:#000;border:1px solid var(--gd);color:var(--t);font:19px "Cormorant Garamond",serif;padding:12px;margin:7px 0}
+input:focus,textarea:focus{outline:1px solid var(--gl)}
+button.btn{background:none;cursor:pointer}button.btn.solid{background:linear-gradient(180deg,var(--gl),var(--g))}
+.small{font-size:16px;opacity:.75;margin-top:8px}.err{color:#ff9d8a}
+.narrow{max-width:460px;margin:0 auto}
+table{width:100%;border-collapse:collapse;margin-top:12px}td,th{border-bottom:1px solid #2b2110;padding:8px;text-align:left}
+.msg{text-align:left;margin-bottom:16px}.msg p{white-space:pre-wrap;overflow-wrap:anywhere}
+[hidden]{display:none!important}
