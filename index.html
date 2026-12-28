@@ -11,41 +11,15 @@
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:wght@400;500;600&display=swap" rel="stylesheet">
-<style>
-:root{--g:#d4a63f;--gl:#f4d67a;--gd:#8a6420;--bg:#000;--card:#0c0a07;--t:#e9dfc8}
-*{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth}
-body{background:var(--bg);color:var(--t);font:19px/1.6 "Cormorant Garamond",Georgia,serif}
-nav{position:sticky;top:0;z-index:9;background:rgba(0,0,0,.94);border-bottom:1px solid var(--gd);display:flex;justify-content:center;flex-wrap:wrap;gap:4px 22px;padding:12px}
-nav a{color:var(--g);text-decoration:none;font:500 13px "Cinzel",serif;letter-spacing:2px;text-transform:uppercase}
-nav a:hover{color:var(--gl)}
-header{text-align:center;padding:10px 16px 60px}
-header img{width:min(640px,100%);height:auto;display:block;margin:0 auto}
-h1,h2,h3{font-family:"Cinzel",serif;background:linear-gradient(180deg,var(--gl),var(--g) 55%,var(--gd));-webkit-background-clip:text;background-clip:text;color:transparent}
-h1{font-size:clamp(26px,5vw,44px);letter-spacing:3px;margin-top:18px}
-h2{font-size:clamp(24px,4vw,34px);text-align:center;letter-spacing:3px}
-h3{font-size:21px;letter-spacing:2px;margin-bottom:8px}
-.sub{font-size:22px;max-width:620px;margin:8px auto 26px}
-.btn{display:inline-block;margin:6px;padding:13px 26px;border:1px solid var(--g);color:var(--gl);text-decoration:none;font:700 13px "Cinzel",serif;letter-spacing:2px;text-transform:uppercase}
-.btn.solid{background:linear-gradient(180deg,var(--gl),var(--g));color:#000}
-section{max-width:1000px;margin:0 auto;padding:70px 18px;scroll-margin-top:50px}
-.rule{width:150px;height:1px;background:linear-gradient(90deg,transparent,var(--g),transparent);margin:14px auto 34px}
-.lead{max-width:680px;margin:0 auto;text-align:center;font-size:21px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}
-.card{background:var(--card);border:1px solid var(--gd);outline:1px solid #2b2110;outline-offset:4px;padding:30px 24px;text-align:center}
-.num{font:700 30px "Cinzel",serif;color:var(--g)}
-.flag{max-width:700px;margin:0 auto}
-.hours{font:700 clamp(24px,6vw,40px) "Cinzel",serif;color:var(--gl);margin:10px 0}
-footer{border-top:1px solid var(--gd);text-align:center;padding:36px 16px;color:var(--g);font:500 13px/2.2 "Cinzel",serif;letter-spacing:2px}
-</style>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-<nav><a href="#top">Home</a><a href="#pillars">Pillars</a><a href="#about">About</a><a href="#services">Services</a><a href="#d9">D9Legacy</a><a href="#contact">Contact</a></nav>
+<nav><a href="#top">Home</a><a href="#pillars">Pillars</a><a href="#about">About</a><a href="#services">Services</a><a href="#d9">D9Legacy</a><a href="#contact">Contact</a><a href="staff.html">Staff Login</a><a href="inbox.html">Inbox</a></nav>
 <header id="top">
 <img src="crest.jpg" width="1320" height="1225" alt="Prestige Management Co crest: a crowned black and gold peacock above the PMC shield">
 <h1>MAIN HEADQUARTERS</h1>
 <p class="sub">The home office of D9Legacy, where the work gets planned, managed and carried out.</p>
-<a class="btn solid" href="#d9">Our flagship</a><a class="btn" href="#contact">Office hours</a>
+<a class="btn solid" href="#d9">Our flagship</a><a class="btn" href="staff.html">Staff clock in</a>
 </header>
 
 <section id="pillars">
@@ -82,8 +56,14 @@ footer{border-top:1px solid var(--gd);text-align:center;padding:36px 16px;color:
 <section id="contact">
 <h2>CONTACT &amp; OFFICE HOURS</h2><div class="rule"></div>
 <div class="card flag"><h3>Office Hours</h3><div class="hours">10:30 AM &ndash; 9:00 PM</div><p>Central Time</p><p style="margin-top:18px">Prestige Management Co &middot; Main Headquarters<br>For D9Legacy business, visit <a style="color:var(--gl)" href="https://d9legacy.github.io/">D9Legacy HQ</a>.</p></div>
+<div class="card flag" style="margin-top:30px"><h3>Send a Message</h3>
+<form id="mf"><input id="n" placeholder="Your name" maxlength="80" required><input id="su" placeholder="Subject" maxlength="120" required><textarea id="b" rows="4" placeholder="Message" maxlength="2000" required></textarea><button class="btn solid" type="submit">Send to inbox</button></form>
+<p id="ok" class="small" aria-live="polite"></p><p class="small">Messages are saved on this device only. Please leave out private information.</p></div>
 </section>
 
 <footer>PRESTIGE MANAGEMENT CO<br>PLAN &bull; MANAGE &bull; EXECUTE<br>&copy; 2026</footer>
+<script>
+mf.onsubmit=function(e){e.preventDefault();try{var a=JSON.parse(localStorage.pmc_inbox||'[]');a.unshift({n:n.value,s:su.value,b:b.value,t:Date.now()});localStorage.pmc_inbox=JSON.stringify(a);mf.reset();ok.textContent='Saved to the PMC inbox on this device.'}catch(x){ok.textContent='This browser could not save the message.'}};
+</script>
 </body>
 </html>
