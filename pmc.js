@@ -93,7 +93,7 @@ if(page==='attendance'&&gate()){
 }
 
 if(page==='assignments'&&gate()){
-  $('assignbox').hidden=!me.owner;options($('tu'),people());$('td').value=day(Date.now());
+  $('assignbox').hidden=!me.owner;$('mybox').hidden=!!me.owner;if(!me.owner){$('ah').textContent='My Assignments';$('md').value=day(Date.now())}options($('tu'),people());$('td').value=day(Date.now());
   var tl=function(){
     var all=read('pmc_tasks'),mine=all.filter(function(t){return me.owner||t.uid===me.id}).sort(function(a,b){return b.date.localeCompare(a.date)});
     var done=mine.filter(function(t){return t.done}).length,p=mine.length?Math.round(done/mine.length*100):0;
@@ -101,9 +101,10 @@ if(page==='assignments'&&gate()){
     fill($('tasks'),mine.map(function(t){
       var u=user(t.uid),r=el('div',null,'task'+(t.done?' done':'')),c=el('input');c.type='checkbox';c.checked=!!t.done;c.setAttribute('aria-label','Done');
       c.onchange=function(){t.done=c.checked;save('pmc_tasks',all);tl()};
-      add(r,c,el('span',dayName(t.date)+' \u00b7 '+(u?u.name:t.uid)+': '+t.text));
-      if(me.owner)r.appendChild(btn('\u00d7',function(){save('pmc_tasks',all.filter(function(x){return x!==t}));tl()},'x'));return r}))};
+      add(r,c,el('span',dayName(t.date)+' \u00b7 '+(u?u.name:t.uid)+': '+t.text+(t.self?' (added by '+(t.uid===me.id?'you':'them')+')':'')));
+      if(me.owner||(t.self&&t.uid===me.id))r.appendChild(btn('\u00d7',function(){save('pmc_tasks',all.filter(function(x){return x!==t}));tl()},'x'));return r}))};
   $('tf').onsubmit=function(e){e.preventDefault();if(!me.owner)return;var a=read('pmc_tasks');a.push({uid:$('tu').value,date:$('td').value,text:$('tt').value,done:false});save('pmc_tasks',a);$('tt').value='';tl()};
+  $('mf2').onsubmit=function(e){e.preventDefault();var v=$('mt').value.trim();if(!v)return;var a=read('pmc_tasks');a.push({uid:me.id,date:$('md').value,text:v,done:false,self:true});save('pmc_tasks',a);$('mt').value='';tl()};
   tl();
 }
 
