@@ -30,7 +30,7 @@ function totals(id){
 function status(){
   if(!me)return;var s=openShift(me.id);
   Q('.st').forEach(function(e){e.textContent=s?'On the clock since '+fmt(s.in,TM)+', '+fmt(s.in,DT):'You are clocked out.'});
-  Q('.el').forEach(function(e){e.textContent=s?dur(Date.now()-s.in):'OFF THE CLOCK'});
+  Q('.el').forEach(function(e){e.textContent=s?dur(Date.now()-s.in):'Off the clock'});
   Q('.totals').forEach(function(e){e.textContent=totals(me.id)})}
 function gate(ownerOnly){var ok=me&&(!ownerOnly||me.owner);$('locked').hidden=!!ok;$('in').hidden=!ok;return ok}
 function printable(node){Q('.printme').forEach(function(e){e.classList.remove('printme')});node.classList.add('printme');window.print()}
@@ -122,7 +122,7 @@ if(page==='directory'){
 if(page==='awards'){
   var cert=function(a){
     var c=el('div',null,'cert'),img=el('img');img.src='crest.jpg';img.alt='PMC crest';
-    add(c,img,el('h2',a.kind==='Promotion'?'CERTIFICATE OF PROMOTION':a.kind==='Award'?'AWARD':'CERTIFICATE OF ACHIEVEMENT'),el('p','Presented to'),el('div',a.name,'who'),el('p',a.kind==='Promotion'?'in recognition of promotion to '+a.title:'for '+a.title),el('p',fmt(a.t,{month:'long',day:'numeric',year:'numeric'})),el('p','Joshua Samuel, Owner \u00b7 Prestige Management Co','small'),btn('Print certificate',function(){printable(c)}));
+    add(c,img,el('h2',a.kind==='Promotion'?'Certificate of Promotion':a.kind==='Award'?'Award':'Certificate of Achievement'),el('p','Presented to'),el('div',a.name,'who'),el('p',a.kind==='Promotion'?'in recognition of promotion to '+a.title:'for '+a.title),el('p',fmt(a.t,{month:'long',day:'numeric',year:'numeric'})),el('p','Joshua Samuel, Owner \u00b7 Prestige Management Co','small'),btn('Print certificate',function(){printable(c)}));
     fill($('certwrap'),[c]);c.scrollIntoView({behavior:'smooth'})};
   var aw=function(){
     var a=read('pmc_awards');
