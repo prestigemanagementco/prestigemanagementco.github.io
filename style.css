@@ -45,7 +45,7 @@ select{width:100%;background:#000;border:1px solid var(--gd);color:var(--t);font
 .mascot{width:100%;max-width:360px;height:auto}
 .scroll{overflow-x:auto}td,th{white-space:nowrap}
 .meter{height:12px;border:1px solid var(--gd);margin:10px 0}.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gd),var(--gl))}
-.task{display:flex;gap:12px;align-items:center;text-align:left;border-bottom:1px solid #2b2110;padding:10px 0}.task input{width:22px;height:22px;accent-color:var(--g);flex:none}.task span{flex:1;overflow-wrap:anywhere}.task.done span{text-decoration:line-through;opacity:.6}
+.task{display:flex;gap:12px;align-items:center;text-align:left;border-bottom:1px solid #2b2110;padding:10px 0}.task>input{width:22px;height:22px;accent-color:var(--g);flex:none}.task span{flex:1;overflow-wrap:anywhere}.task.done span{text-decoration:line-through;opacity:.6}
 .x{background:none;border:0;color:var(--g);cursor:pointer;font-size:18px}
 .idc{width:300px;margin:26px auto;border:2px solid var(--g);border-radius:16px;background:#000;padding:20px;text-align:center}.idc img{width:150px}.idc h3{margin:6px 0}
 .cert{max-width:760px;margin:26px auto;border:6px double var(--g);background:#000;padding:30px 20px;text-align:center}.cert img{width:200px}.cert .who{font:700 34px "Cinzel",serif;color:var(--gl);margin:8px 0}
@@ -62,3 +62,7 @@ input,textarea,select{font-style:italic;font-size:20px}.small{font-size:18px}
 .pop{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.94);overflow:auto;padding:24px 14px}
 @media print{.pop{position:absolute;overflow:visible}}
 #list .card{margin-bottom:24px;text-align:center}
+input[type=date],input[type=time]{color-scheme:dark;min-height:52px}
+.task small input[type=date]{width:auto;min-height:40px;padding:4px 8px;margin:4px 0;font-size:18px}
+#whoami{margin:0 0 18px}#whoami a{color:var(--gl)}
+#tasks h3{margin-top:18px}

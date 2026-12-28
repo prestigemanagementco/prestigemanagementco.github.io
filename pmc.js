@@ -55,6 +55,13 @@ function popup(){
   if(page!=='inbox')box.appendChild(link);
   o.appendChild(box);document.body.appendChild(o)}
 
+function picker(sel){
+  var keep=sel.value,all=users();
+  options(sel,[['','Choose who it\u2019s for']].concat(all.filter(function(u){return !u.owner}).concat(all.filter(function(u){return u.owner})).map(function(u){return[u.id,u.owner?'Me ('+u.name+')':u.name+' ('+u.id+')']})));
+  sel.required=true;sel.value=keep}
+function whoami(){
+  var w=$('whoami');if(!w){w=el('p',null,'small center');w.id='whoami';document.querySelector('section').prepend(w)}
+  w.hidden=!me;if(me){var a=el('a',me.owner?'Log out':'Not you? Log out');a.href='portal.html';a.onclick=function(){S.removeItem('pmc_uid')};fill(w,[document.createTextNode('Logged in as '+me.name+' ('+me.id+') \u00b7 '),a])}}
 $('mb').onclick=function(){var o=$('nav').classList.toggle('open');this.setAttribute('aria-expanded',o)};
 
 if($('news')){
@@ -75,7 +82,7 @@ if(page==='departments'){Q('[data-dept]').forEach(function(e){var n=users().filt
 if(page==='portal'){
   var mode=function(){var u=user($('who').value),first=u.owner&&!u.pw;$('lt').textContent=first?'Owner setup: create your password':'Log in to clock in';$('p2').hidden=!first;$('p2').required=first;$('hint').textContent=first?'First time on this device. Pick a password and you are clocked in.':''};
   var draw=function(){
-    $('login').hidden=!!me;$('desk').hidden=!me;
+    $('login').hidden=!!me;$('desk').hidden=!me;whoami();
     if(!me){options($('who'),users().map(function(u){return[u.id,u.name+' ('+u.id+')']}));mode();return}
     $('hi').textContent='Welcome, '+me.name+' \u00b7 '+me.title;status();
     $('owner').hidden=!me.owner;
@@ -117,31 +124,42 @@ if(page==='attendance'&&gate()){
 
 if(page==='assignments'&&gate()){
   status();
-  $('assignbox').hidden=!me.owner;$('mybox').hidden=!!me.owner;if(!me.owner){$('ah').textContent='My Assignments';$('md').value=day(Date.now())}options($('tu'),people());$('td').value=day(Date.now());
+  $('assignbox').hidden=!me.owner;$('mybox').hidden=!!me.owner;if(!me.owner){$('ah').textContent='My Assignments';$('md').value=day(Date.now())}picker($('tu'));$('td').value=day(Date.now());
+  if(me.owner){$('ah').textContent='Assign Work';if(users().length<2)$('tm').textContent='No employees are saved on this device yet. Add them in the Employee Portal first.'}
   var tl=function(){
     var all=read('pmc_tasks'),mine=all.filter(function(t){return me.owner||t.uid===me.id}).sort(function(a,b){return b.date.localeCompare(a.date)});
     var done=mine.filter(function(t){return t.done}).length,p=mine.length?Math.round(done/mine.length*100):0;
     $('bar').style.width=p+'%';$('pct').textContent=mine.length?done+' of '+mine.length+' complete ('+p+'%)':'No assignments yet.';
-    fill($('tasks'),mine.map(function(t){
-      var u=user(t.uid),r=el('div',null,'task'+(t.done?' done':'')),c=el('input');c.type='checkbox';c.checked=!!t.done;c.setAttribute('aria-label','Done');
+    var row=function(t){
+      var r=el('div',null,'task'+(t.done?' done':'')),c=el('input');c.type='checkbox';c.checked=!!t.done;c.setAttribute('aria-label','Done');
       c.onchange=function(){t.done=c.checked;save('pmc_tasks',all);tl()};
-      add(r,c,add(el('span',(u?u.name:t.uid)+': '+t.text+(t.self?' (added by '+(t.uid===me.id?'you':'them')+')':'')),el('br'),el('small','Due on: '+dayName(t.date))));
-      if(me.owner||(t.self&&t.uid===me.id))r.appendChild(btn('\u00d7',function(){save('pmc_tasks',all.filter(function(x){return x!==t}));tl()},'x'));return r}))};
-  $('tf').onsubmit=function(e){e.preventDefault();if(!me.owner)return;var a=read('pmc_tasks');a.push({uid:$('tu').value,date:$('td').value,text:$('tt').value,done:false});save('pmc_tasks',a);$('tt').value='';tl()};
+      var can=me.owner||(t.self&&t.uid===me.id),due=el('small','Due on: ');
+      if(can){var d=el('input');d.type='date';d.value=t.date;d.setAttribute('aria-label','Change due date');d.onchange=function(){if(d.value>='2000'){t.date=d.value;save('pmc_tasks',all)}};due.appendChild(d)}else due.textContent+=dayName(t.date);
+      add(r,c,add(el('span',t.text+(t.self?' (added by '+(t.uid===me.id?'you':'them')+')':'')),el('br'),due));
+      if(can)r.appendChild(btn('\u00d7',function(){save('pmc_tasks',all.filter(function(x){return x!==t}));tl()},'x'));return r};
+    var out=[];
+    if(me.owner){
+      var all_u=users();all_u.filter(function(u){return !u.owner}).concat(all_u.filter(function(u){return u.owner})).forEach(function(u){
+        var l=mine.filter(function(t){return t.uid===u.id});if(!l.length)return;
+        out.push(el('h3',u.owner?'My own tasks':u.name+'\u2019s assignments'));l.forEach(function(t){out.push(row(t))})})}
+    else out=mine.map(row);
+    fill($('tasks'),out)};
+  $('tf').onsubmit=function(e){e.preventDefault();if(!me.owner||!$('tu').value)return;var a=read('pmc_tasks');a.push({uid:$('tu').value,date:$('td').value,text:$('tt').value,done:false});save('pmc_tasks',a);$('tt').value='';$('tm').textContent='Assigned to '+user($('tu').value).name+', due '+dayName($('td').value)+'.';tl()};
   $('mf2').onsubmit=function(e){e.preventDefault();var v=$('mt').value.trim();if(!v)return;var a=read('pmc_tasks');a.push({uid:me.id,date:$('md').value,text:v,done:false,self:true});save('pmc_tasks',a);$('mt').value='';tl()};
   tl();
 }
 
 if(page==='directory'){
-  var card=function(u){
+  var card=function(u,quiet){
     var c=el('div',null,'idc'),img=el('img');img.src='crest.jpg';img.alt='PMC crest';
     add(c,img,el('h3',u.name),el('p',u.title),el('p',u.dept),el('p','ID '+u.id,'num'),el('div','Prestige Management Co','small'),btn('Print ID card',function(){printable(c)}));
-    fill($('idwrap'),[c]);c.scrollIntoView({behavior:'smooth',block:'center'})};
+    fill($('idwrap'),[c]);if(!quiet)c.scrollIntoView({behavior:'smooth',block:'center'})};
   fill($('people'),users().map(function(u){
     var d=add(el('div',null,'card'),el('div',u.name.split(/\s+/).map(function(w){return w[0]}).join('').slice(0,2).toUpperCase(),'av'),el('h3',u.name),el('p',u.title+' \u00b7 '+u.dept),el('p',u.id,'small'));
     if(me&&(me.owner||me.id===u.id))d.appendChild(btn('View ID card',function(){card(u)}));
     if(me&&me.owner&&!u.owner)d.appendChild(btn('Remove',function(){if(confirm('Remove '+u.name+'?')){save('pmc_users',users().filter(function(x){return x.id!==u.id}));location.reload()}}));
     return d}));
+  if(me&&(!me.owner||location.hash==='#me'))card(me,true);
 }
 
 if(page==='awards'){
@@ -150,7 +168,7 @@ if(page==='awards'){
     var a=read('pmc_awards');
     fill($('awards'),a.map(function(x){return add(el('div',null,'card'),el('h3',x.kind+': '+x.title),el('p',x.name+' \u00b7 '+fmt(x.t,DT)),btn('View certificate',function(){cert(x)}))}));
     if(!a.length)fill($('awards'),[el('div','No promotions or awards yet. The first one is waiting to be earned.','card')])};
-  if(me&&me.owner){$('giveb').hidden=false;options($('gu'),people());
+  if(me&&me.owner){$('giveb').hidden=false;picker($('gu'));
     $('gf').onsubmit=function(e){e.preventDefault();var list=users(),u=list.find(function(x){return x.id===$('gu').value}),k=$('gk').value,t=$('gt').value.trim();
       var a=read('pmc_awards'),rec={uid:u.id,name:u.name,kind:k,title:t,t:Date.now()};a.unshift(rec);save('pmc_awards',a);
       if(k==='Promotion'&&!u.owner){u.title=t;save('pmc_users',list)}e.target.reset();aw();cert(rec);$('gm').textContent=u.owner?'Saved to your inbox.':'Sent to '+u.name+'\u2019s inbox. It pops up when they log in on this device.'}}
@@ -170,7 +188,8 @@ if(page==='inbox'&&gate()){
     if(!items.length)fill($('list'),[el('div','No messages yet.','card')])};
   ib();
 }
-popup();
+Q('input[type=date]').forEach(function(i){i.addEventListener('click',function(){try{i.showPicker()}catch(x){}})});
+whoami();popup();
 window.addEventListener('storage',function(e){if(e.key==='pmc_awards')popup()});
 setInterval(status,30000);
 })();
