@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Employee Portal | Prestige Management Co</title>
+<meta property="og:title" content="Prestige Management Co">
+<meta property="og:description" content="Plan. Manage. Execute.">
+<meta property="og:image" content="https://prestigemanagementco.github.io/crest.jpg">
+<link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=3">
+</head>
+<body data-page="portal">
+<div class="bar"><a class="brand" href="./"><img src="icon.png" alt="">PMC</a><button id="mb" aria-expanded="false">&#9776; Menu</button></div>
+<nav id="nav"><a href="./">Home</a><a href="about.html">About Us</a><a href="leadership.html">Leadership Team</a><a href="departments.html">Departments</a><a href="portal.html" class=on>Employee Portal</a><a href="assignments.html">Daily Assignments</a><a href="clock.html">Clock In / Out</a><a href="attendance.html">Attendance Records</a><a href="directory.html">Employee Directory</a><a href="awards.html">Promotions &amp; Awards</a><a href="projects.html">D9Legacy Projects</a><a href="announcements.html">Announcements</a><a href="contact.html">Contact Us</a><a href="inbox.html">Inbox</a></nav>
+<section><h2>EMPLOYEE PORTAL</h2><div class="rule"></div>
+<p class="lead">Logging in clocks you in. Shift: 10:30 AM to 9:00 PM Central.</p><br>
+<div class="card narrow" id="login"><h3 id="lt">Log in to clock in</h3>
+<form id="lf"><label>Employee<select id="who"></select></label><input id="p" type="password" placeholder="Password" autocomplete="current-password" required><input id="p2" type="password" placeholder="Type it again" autocomplete="new-password" hidden><button class="btn solid" type="submit">Log in &amp; clock in</button></form>
+<p id="e" class="small err" aria-live="polite"></p><p class="small" id="hint"></p></div>
+<div id="desk" hidden>
+<div class="card flag"><h3 id="hi"></h3><p class="st"></p><div class="hours el"></div><p class="totals"></p>
+<div><a class="btn solid" href="clock.html">Clock out</a><a class="btn" href="assignments.html">My assignments</a><a class="btn" href="attendance.html">Attendance</a><a class="btn" href="directory.html">My ID card</a><button class="btn" id="lo">Log out</button></div>
+<p class="small">Logging out keeps you on the clock. Use Clock out to end your shift.</p></div>
+<div id="owner" hidden><h2 style="margin-top:50px">OWNER DASHBOARD</h2><div class="rule"></div>
+<div class="grid" id="stats"></div>
+<p style="text-align:center;margin:20px 0"><a class="btn" href="assignments.html">Assign work</a><a class="btn" href="announcements.html">Post news</a><a class="btn" href="awards.html">Give promotion or award</a><a class="btn" href="inbox.html">Open inbox</a></p>
+<div class="card flag"><h3>Add an Employee</h3><form id="af"><input id="an" placeholder="Full name" maxlength="60" required><input id="at" placeholder="Job title" maxlength="60" required><select id="ad" aria-label="Department"></select><input id="ap" type="password" placeholder="Starting password (4+ characters)" autocomplete="new-password" minlength="4" required><button class="btn solid">Add employee</button></form><p class="small" id="am"></p></div></div></div>
+</section>
+<footer>PRESTIGE MANAGEMENT CO<br>PLAN &bull; MANAGE &bull; EXECUTE<br>&copy; 2026</footer>
+<script src="pmc.js?v=3"></script>
+</body>
+</html>
