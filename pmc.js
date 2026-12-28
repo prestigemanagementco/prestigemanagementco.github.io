@@ -39,6 +39,22 @@ function status(){
 function gate(ownerOnly){var ok=me&&(!ownerOnly||me.owner);$('locked').hidden=!!ok;$('in').hidden=!ok;return ok}
 function printable(node){Q('.printme').forEach(function(e){e.classList.remove('printme')});node.classList.add('printme');window.print()}
 
+function certEl(a){
+  var c=el('div',null,'cert'),img=el('img');img.src='crest.jpg';img.alt='PMC crest';
+  return add(c,img,el('h2',a.kind==='Promotion'?'Certificate of Promotion':a.kind==='Award'?'Award':'Certificate of Achievement'),el('p','Presented to'),el('div',a.name,'who'),el('p',a.kind==='Promotion'?'in recognition of promotion to '+a.title:'for '+a.title),el('p',fmt(a.t,{month:'long',day:'numeric',year:'numeric'})),el('p','Joshua Samuel, Owner \u00b7 Prestige Management Co','small'),btn('Print certificate',function(){printable(c)}))}
+function mine(a){return !!me&&a.uid===me.id&&a.name===me.name}
+function markSeen(t){var a=read('pmc_awards');a.forEach(function(x){if(x.t===t&&mine(x))x.seen=true});save('pmc_awards',a)}
+function popup(){
+  var old=document.querySelector('.pop');if(old)old.remove();
+  if(!me||me.owner)return;
+  var x=read('pmc_awards').filter(function(a){return mine(a)&&!a.seen})[0];if(!x)return;
+  var o=el('div',null,'pop'),c=certEl(x),box=el('div',null,'center');
+  o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','New certificate');
+  var link=el('a','Open my inbox','btn');link.href='inbox.html';link.onclick=function(){markSeen(x.t)};
+  add(box,el('h3','You got a new '+x.kind.toLowerCase()+'!'),c,btn('Close',function(){markSeen(x.t);popup()},'btn solid'));
+  if(page!=='inbox')box.appendChild(link);
+  o.appendChild(box);document.body.appendChild(o)}
+
 $('mb').onclick=function(){var o=$('nav').classList.toggle('open');this.setAttribute('aria-expanded',o)};
 
 if($('news')){
@@ -76,7 +92,7 @@ if(page==='portal'){
     ev.preventDefault();$('e').textContent='';var a=users(),u=a.find(function(x){return x.id===$('who').value}),v=$('p').value;
     if(u.owner&&!u.pw){if(v.length<4){$('e').textContent='Use at least 4 characters.';return}if(v!==$('p2').value){$('e').textContent='The passwords do not match.';return}u.pw=await hash(v);save('pmc_users',a)}
     else if(await hash(v)!==u.pw){$('e').textContent='Wrong password.';return}
-    S.setItem('pmc_uid',u.id);me=u;clockIn(u.id);ev.target.reset();draw()};
+    S.setItem('pmc_uid',u.id);me=u;clockIn(u.id);ev.target.reset();draw();popup()};
   $('af').onsubmit=async function(ev){
     ev.preventDefault();if(!me||!me.owner)return;var pw=await hash($('ap').value),a=users();
     var n=a.reduce(function(m,u){return Math.max(m,+u.id.slice(4))},0)+1,id='PMC-'+('00'+n).slice(-3);
@@ -129,10 +145,7 @@ if(page==='directory'){
 }
 
 if(page==='awards'){
-  var cert=function(a){
-    var c=el('div',null,'cert'),img=el('img');img.src='crest.jpg';img.alt='PMC crest';
-    add(c,img,el('h2',a.kind==='Promotion'?'Certificate of Promotion':a.kind==='Award'?'Award':'Certificate of Achievement'),el('p','Presented to'),el('div',a.name,'who'),el('p',a.kind==='Promotion'?'in recognition of promotion to '+a.title:'for '+a.title),el('p',fmt(a.t,{month:'long',day:'numeric',year:'numeric'})),el('p','Joshua Samuel, Owner \u00b7 Prestige Management Co','small'),btn('Print certificate',function(){printable(c)}));
-    fill($('certwrap'),[c]);c.scrollIntoView({behavior:'smooth'})};
+  var cert=function(a){var c=certEl(a);fill($('certwrap'),[c]);c.scrollIntoView({behavior:'smooth'})};
   var aw=function(){
     var a=read('pmc_awards');
     fill($('awards'),a.map(function(x){return add(el('div',null,'card'),el('h3',x.kind+': '+x.title),el('p',x.name+' \u00b7 '+fmt(x.t,DT)),btn('View certificate',function(){cert(x)}))}));
@@ -140,17 +153,24 @@ if(page==='awards'){
   if(me&&me.owner){$('giveb').hidden=false;options($('gu'),people());
     $('gf').onsubmit=function(e){e.preventDefault();var list=users(),u=list.find(function(x){return x.id===$('gu').value}),k=$('gk').value,t=$('gt').value.trim();
       var a=read('pmc_awards'),rec={uid:u.id,name:u.name,kind:k,title:t,t:Date.now()};a.unshift(rec);save('pmc_awards',a);
-      if(k==='Promotion'&&!u.owner){u.title=t;save('pmc_users',list)}e.target.reset();aw();cert(rec)}}
+      if(k==='Promotion'&&!u.owner){u.title=t;save('pmc_users',list)}e.target.reset();aw();cert(rec);$('gm').textContent=u.owner?'Saved to your inbox.':'Sent to '+u.name+'\u2019s inbox. It pops up when they log in on this device.'}}
   aw();
 }
 
 if($('mf'))$('mf').onsubmit=function(e){e.preventDefault();try{var a=read('pmc_inbox');a.unshift({n:$('n').value,s:$('su').value,b:$('b').value,t:Date.now()});save('pmc_inbox',a);e.target.reset();$('ok').textContent='Saved to the PMC inbox on this device.'}catch(x){$('ok').textContent='This browser could not save the message.'}};
 
-if(page==='inbox'&&gate(true)){
-  var ib=function(){var a=read('pmc_inbox');
-    fill($('list'),a.map(function(m,i){return add(el('div',null,'card news'),el('h3',m.s),el('div','From '+m.n+' \u00b7 '+fmt(m.t,DT)+' '+fmt(m.t,TM),'small'),el('p',m.b),btn('Delete',function(){a.splice(i,1);save('pmc_inbox',a);ib()}))}));
-    if(!a.length)fill($('list'),[el('div','No messages yet.','card')])};
+if(page==='inbox'&&gate()){
+  var ib=function(){
+    var msgs=me.owner?read('pmc_inbox'):[];
+    var items=msgs.map(function(m,i){return{t:m.t,node:add(el('div',null,'card news'),el('h3',m.s),el('div','From '+m.n+' \u00b7 '+fmt(m.t,DT)+' '+fmt(m.t,TM),'small'),el('p',m.b),btn('Delete',function(){msgs.splice(i,1);save('pmc_inbox',msgs);ib()}))}});
+    read('pmc_awards').filter(mine).forEach(function(x){
+      items.push({t:x.t,node:add(el('div',null,'card news'),el('h3',x.kind+': '+x.title),el('div','From Joshua Samuel \u00b7 '+fmt(x.t,DT)+' '+fmt(x.t,TM),'small'),btn('View certificate',function(){var c=certEl(x);fill($('certwrap'),[c]);c.scrollIntoView({behavior:'smooth'})}))})});
+    items.sort(function(a,b){return b.t-a.t});
+    fill($('list'),items.map(function(i){return i.node}));
+    if(!items.length)fill($('list'),[el('div','No messages yet.','card')])};
   ib();
 }
+popup();
+window.addEventListener('storage',function(e){if(e.key==='pmc_awards')popup()});
 setInterval(status,30000);
 })();

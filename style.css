@@ -59,3 +59,6 @@ nav a,.btn,#mb,footer,.brand{font-family:"Dancing Script",cursive;font-weight:70
 nav a{font-size:19px}.btn{font-size:20px}#mb{font-size:18px}footer{font-size:19px}.brand{font-size:26px}
 input,textarea,select{font-style:italic;font-size:20px}.small{font-size:18px}
 .hours,.num,.av,td,th{font-family:"Cormorant Garamond",serif}
+.pop{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.94);overflow:auto;padding:24px 14px}
+@media print{.pop{position:absolute;overflow:visible}}
+#list .card{margin-bottom:24px;text-align:center}
