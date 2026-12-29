@@ -17,7 +17,7 @@
 <section><h2>Employee Portal</h2><div class="rule"></div>
 <p class="lead">Employees clock in when they log in. Owners can use the clock page. Standard shift: 10:30 AM to 9:00 PM Central.</p><br>
 <div class="card narrow" id="login"><h3 id="lt">Log in to PMC</h3>
-<form id="lf"><label>Username<input id="who" autocomplete="username" autocapitalize="none" spellcheck="false" pattern="[a-zA-Z0-9._\-]+" required></label><input id="p" type="password" placeholder="Password" autocomplete="current-password" required><button class="btn solid" type="submit">Log in</button></form>
+<form id="lf"><label>Employee<select id="who" required><option value="">Loading names...</option></select></label><input id="p" type="password" placeholder="Password" autocomplete="current-password" required><button class="btn solid" type="submit">Log in</button></form>
 <p id="unlinked" hidden>Your account needs to be linked to a staff profile. <button class="btn" type="button" id="unlinked-out">Log out</button></p><p id="e" class="small err" aria-live="polite"></p><p class="small" id="hint"></p></div>
 <div id="desk" hidden>
 <div class="card flag"><h3 id="hi"></h3><p class="sh"></p><p class="st"></p><div class="hours el"></div><p class="totals"></p>
@@ -32,6 +32,6 @@
 <div class="card flag"><h3>Link an Employee Login</h3><form id="link-form"><select id="link-person" required aria-label="Employee"></select><label>Provisioned username<input id="link-email" autocapitalize="none" spellcheck="false" pattern="[a-zA-Z0-9._\-]+" required></label><button class="btn solid">Link login</button></form><p id="link-status" class="small" role="status"></p></div><div class="card flag"><h3>Set Shift Hours</h3><form id="sf"><select id="su" aria-label="Employee" required></select><label>Shift starts<input id="ss" type="time" required></label><label>Shift ends<input id="se" type="time" required></label><button class="btn solid">Save shift</button></form><p class="small" id="sm"></p></div></div></div>
 </section>
 <footer>PRESTIGE MANAGEMENT CO<br>PLAN &bull; MANAGE &bull; EXECUTE<br>&copy; 2026</footer>
-<script defer src="pmc-online.js?v=2"></script>
+<script defer src="pmc-online.js?v=3"></script>
 </body>
 </html>
