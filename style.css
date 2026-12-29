@@ -75,3 +75,5 @@ input[type=date],input[type=time]{color-scheme:dark;min-height:52px}
 .callbox{position:fixed;left:12px;right:12px;bottom:12px;z-index:40;max-width:520px;max-height:85vh;overflow:auto;margin:0 auto;background:#0c0a07;border:2px solid var(--g);border-radius:16px;padding:18px;text-align:center;box-shadow:0 0 30px #000}
 #c-boss{text-align:center}summary{cursor:pointer}
 #c-boss label{display:block;margin-top:12px}
+.callbox .btn.accept{background:#1e9e4a;border-color:#1e9e4a;color:#fff;cursor:pointer}.callbox .btn.decline{background:#c62f2f;border-color:#c62f2f;color:#fff;cursor:pointer}
+.chat{max-height:34vh;overflow:auto;text-align:left;margin:8px 0}.chat p{border:1px solid var(--gd);border-radius:12px;padding:8px 12px;margin:6px 24px 6px 0}.chat p.me{margin:6px 0 6px 24px;text-align:right;background:#1b150a}
