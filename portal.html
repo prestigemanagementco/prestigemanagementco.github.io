@@ -9,11 +9,11 @@
 <meta property="og:image" content="https://prestigemanagementco.github.io/crest.jpg">
 <link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
 <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Dancing+Script:wght@600;700&family=Cormorant+Garamond:ital,wght@0,600;1,500;1,600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="style.css?v=8">
 </head>
 <body data-page="portal">
 <div class="bar"><a class="brand" href="./"><img src="icon.png" alt="">PMC</a><button id="mb" aria-expanded="false">&#9776; Menu</button></div>
-<nav id="nav"><a href="./">Home</a><a href="about.html">About Us</a><a href="leadership.html">Leadership Team</a><a href="departments.html">Departments</a><a href="portal.html" class=on>Employee Portal</a><a href="assignments.html">Daily Assignments</a><a href="clock.html">Clock In / Out</a><a href="attendance.html">Attendance Records</a><a href="directory.html">Employee Directory</a><a href="awards.html">Promotions &amp; Awards</a><a href="projects.html">D9Legacy Projects</a><a href="announcements.html">Announcements</a><a href="contact.html">Contact Us</a><a href="inbox.html">Inbox</a></nav>
+<nav id="nav"><a href="./">Home</a><a href="about.html">About Us</a><a href="leadership.html">Leadership Team</a><a href="departments.html">Departments</a><a href="portal.html" class=on>Employee Portal</a><a href="assignments.html">Daily Assignments</a><a href="clock.html">Clock In / Out</a><a href="calls.html">Calls</a><a href="attendance.html">Attendance Records</a><a href="directory.html">Employee Directory</a><a href="awards.html">Promotions &amp; Awards</a><a href="projects.html">D9Legacy Projects</a><a href="announcements.html">Announcements</a><a href="contact.html">Contact Us</a><a href="inbox.html">Inbox</a></nav>
 <section><h2>Employee Portal</h2><div class="rule"></div>
 <p class="lead">Employees clock in when they log in. Owners can use the clock page. Standard shift: 10:30 AM to 9:00 PM Central.</p><br>
 <div class="card narrow" id="login"><h3 id="lt">Log in to PMC</h3>
@@ -21,7 +21,7 @@
 <p id="unlinked" hidden>Your account needs to be linked to a staff profile. <button class="btn" type="button" id="unlinked-out">Log out</button></p><p id="e" class="small err" aria-live="polite"></p><p class="small" id="hint"></p></div>
 <div id="desk" hidden>
 <div class="card flag"><h3 id="hi"></h3><p id="todo-count" role="status" style="font-size:1.45em;font-weight:700;color:#e8c46a;margin:6px 0 12px"></p><p class="sh"></p><p class="st"></p><div class="hours el"></div><p class="totals"></p>
-<div><a class="btn solid" href="clock.html">Clock in / out</a><a class="btn" href="#my-daily">My assignments</a><a class="btn" href="inbox.html">My inbox</a><a class="btn" href="attendance.html">Attendance</a><a class="btn" href="directory.html#me">My ID card</a><button class="btn" id="pw-open" type="button">Change my password</button><button class="btn" id="lo">Log out</button></div>
+<div><a class="btn solid" href="clock.html">Clock in / out</a><a class="btn" href="#my-daily">My assignments</a><a class="btn" href="calls.html">Calls</a><a class="btn" href="inbox.html">My inbox</a><a class="btn" href="attendance.html">Attendance</a><a class="btn" href="directory.html#me">My ID card</a><button class="btn" id="pw-open" type="button">Change my password</button><button class="btn" id="lo">Log out</button></div>
 <p class="small">Logging out keeps you on the clock. Use Clock out to end your shift.</p></div>
 <details class="card flag" id="pw-box"><summary>Change my password</summary><form id="password-form"><label>New password<input id="password-new" type="password" maxlength="72" required autocomplete="new-password"></label><label>Confirm new password<input id="password-confirm" type="password" maxlength="72" required autocomplete="new-password"></label><button class="btn solid">Save new password</button></form><p class="small" id="password-status" role="status"></p></details>
 <div class="card flag" id="my-daily"><h2>My Assignments</h2><div class="rule"></div><div id="daily-tasks"></div></div>
@@ -33,5 +33,6 @@
 </section>
 <footer>PRESTIGE MANAGEMENT CO<br>PLAN &bull; MANAGE &bull; EXECUTE<br>&copy; 2026</footer>
 <script defer src="pmc-online.js?v=6"></script>
+<script defer src="calls.js?v=1"></script>
 </body>
 </html>
