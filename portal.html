@@ -20,7 +20,7 @@
 <form id="lf"><label>Employee<select id="who" required><option value="">Loading names...</option></select></label><input id="p" type="password" placeholder="Password" autocomplete="current-password" required><button class="btn solid" type="submit">Log in</button></form>
 <p id="unlinked" hidden>Your account needs to be linked to a staff profile. <button class="btn" type="button" id="unlinked-out">Log out</button></p><p id="e" class="small err" aria-live="polite"></p><p class="small" id="hint"></p></div>
 <div id="desk" hidden>
-<div class="card flag"><h3 id="hi"></h3><p class="sh"></p><p class="st"></p><div class="hours el"></div><p class="totals"></p>
+<div class="card flag"><h3 id="hi"></h3><p id="todo-count" role="status" style="font-size:1.45em;font-weight:700;color:#e8c46a;margin:6px 0 12px"></p><p class="sh"></p><p class="st"></p><div class="hours el"></div><p class="totals"></p>
 <div><a class="btn solid" href="clock.html">Clock in / out</a><a class="btn" href="#my-daily">My assignments</a><a class="btn" href="inbox.html">My inbox</a><a class="btn" href="attendance.html">Attendance</a><a class="btn" href="directory.html#me">My ID card</a><button class="btn" id="pw-open" type="button">Change my password</button><button class="btn" id="lo">Log out</button></div>
 <p class="small">Logging out keeps you on the clock. Use Clock out to end your shift.</p></div>
 <details class="card flag" id="pw-box"><summary>Change my password</summary><form id="password-form"><label>New password<input id="password-new" type="password" minlength="12" maxlength="72" required autocomplete="new-password"></label><label>Confirm new password<input id="password-confirm" type="password" minlength="12" maxlength="72" required autocomplete="new-password"></label><button class="btn solid">Save new password</button></form><p class="small" id="password-status" role="status"></p></details>
@@ -32,6 +32,6 @@
 <div class="card flag"><h3>Link an Employee Login</h3><form id="link-form"><select id="link-person" required aria-label="Employee"></select><label>Provisioned username<input id="link-email" autocapitalize="none" spellcheck="false" pattern="[a-zA-Z0-9._\-]+" required></label><button class="btn solid">Link login</button></form><p id="link-status" class="small" role="status"></p></div><div class="card flag"><h3>Set Shift Hours</h3><form id="sf"><select id="su" aria-label="Employee" required></select><label>Shift starts<input id="ss" type="time" required></label><label>Shift ends<input id="se" type="time" required></label><button class="btn solid">Save shift</button></form><p class="small" id="sm"></p></div></div></div>
 </section>
 <footer>PRESTIGE MANAGEMENT CO<br>PLAN &bull; MANAGE &bull; EXECUTE<br>&copy; 2026</footer>
-<script defer src="pmc-online.js?v=4"></script>
+<script defer src="pmc-online.js?v=5"></script>
 </body>
 </html>
