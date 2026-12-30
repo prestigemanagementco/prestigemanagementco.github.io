@@ -18,6 +18,12 @@ async function rpc(op,a,fn){
   var j=await r.json().catch(function(){return null});
   if(!r.ok)throw Error((j&&j.code==='P0001'&&j.message)||'Could not reach the call desk. Check your internet or log in again.');
   return j}
+async function aiAsk(payload){
+  var t=await token();if(!t)return null;
+  var ac=new AbortController(),timer_=setTimeout(function(){ac.abort()},payload.mode==="call"?12000:26000);
+  try{var r=await fetch(URL_+'/functions/v1/pmc-caller-ai',{method:'POST',signal:ac.signal,headers:{apikey:KEY,Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify(payload)});
+    return r.ok?await r.json():null}catch(e){return null}finally{clearTimeout(timer_)}}
+var CLOSING=/\b(bye|goodbye|good bye|all set|that'?s (all|it)|that is (all|it)|have a (good|great|nice|blessed)|we'?re (done|good)|talk (to|with) you (later|soon))\b/i;
 function say(t){if($('c-state'))$('c-state').textContent=t}
 var box=el('div',null,'callbox'),ringArea=el('div'),liveArea=el('div');
 box.hidden=true;box.setAttribute('role','dialog');box.setAttribute('aria-label','PMC call');box.append(ringArea,liveArea);document.body.append(box);
@@ -80,10 +86,10 @@ async function take(c){
   if(live||busy)return;busy=true;ring(false);
   try{if(window.speechSynthesis)speechSynthesis.speak(new SpeechSynthesisUtterance(''));await rpc('ai_accept',{id:c.id})}catch(e){busy=false;say(e.message);return tick()}
   busy=false;live=c.id;ringArea.replaceChildren();
-  var s=c.script,id=c.id,think=brain(s),line='',replies=[],over=false,SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  var s=c.script,id=c.id,think=brain(s),line='',replies=[],history=[],thinking=false,over=false,SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   var chat=el('div',null,'chat'),status=el('p',null,'small'),input=el('textarea');
   input.rows=2;input.maxLength=600;input.placeholder=SR?'Talk, or type your reply':'Type your reply';input.setAttribute('aria-label','Your reply');
-  function bubble(who,text){var p=el('p',text,who);chat.append(p);chat.scrollTop=chat.scrollHeight}
+  function bubble(who,text){history.push({mine:who==='me',text:text});var p=el('p',text,who);chat.append(p);chat.scrollTop=chat.scrollHeight}
   function listen(){
     if(!SR||over||live!==id||rec)return;
     var r=rec=new SR(),wait=null,heard=input.value;r.lang='en-US';r.continuous=true;r.interimResults=true;
@@ -99,9 +105,13 @@ async function take(c){
   async function finish(){
     if(over)return;over=true;stopRec();
     try{await rpc('ai_done',{id:id,replies:replies});end.textContent='Close';send.hidden=mic.hidden=input.hidden=true;status.textContent='Call ended. It was saved to the call log.';tick()}catch(e){over=false;status.textContent=e.message}}
-  function reply(){
-    var t=input.value.trim();if(over||!t)return;quiet();mic.textContent='Talk';input.value='';bubble('me',t);replies.push({q:line,a:t});
-    var next=think(t);speak(next.say);if(next.done)finish()}
+  async function reply(){
+    var t=input.value.trim();if(over||thinking||!t)return;thinking=true;quiet();mic.textContent='Talk';input.value='';bubble('me',t);replies.push({q:line,a:t});
+    var next=think(t);status.textContent='Customer is answering...';
+    var ai=await aiAsk({mode:'call',caller:c.caller,reason:c.reason,summary:s.summary||s.open,facts:s.facts||{},asks:(s.steps||[]).map(function(x){return x.ask}),history:history});
+    thinking=false;if(over||live!==id)return;status.textContent='';
+    var ok=ai&&ai.say,done=ok?CLOSING.test(t)&&(ai.done||/\bbye\b/i.test(t)):next.done;
+    speak(ok?ai.say:next.say);if(done)finish()}
   var mic=btn('Talk',function(){if(rec){stopRec();mic.textContent='Talk';return}if(window.speechSynthesis)speechSynthesis.cancel();listen()});
   mic.hidden=!SR;
   var send=btn('Reply',reply);
@@ -144,7 +154,9 @@ async function sendMsg(image){
   var peer=$('m-to').value,body=$('m-body').value.trim(),btns=[$('m-send')];
   if(!body&&!image){$('m-status').textContent='Write a message or add a picture.';return}
   btns.forEach(function(b){b.disabled=true});
-  try{await msg('send',{peer:peer,body:body,image:image||''});$('m-body').value='';photo='';$('m-file').value='';$('m-status').textContent='Sent.';await loadThread()}catch(e){$('m-status').textContent=e.message}
+  try{var sent=null;
+    if(contacts&&contacts.callers.some(function(p){return p.id===peer})){$('m-status').textContent='Sending...';sent=await aiAsk({mode:'message',peer:peer,body:body,image:image||''})}
+    if(!(sent&&sent.sent))await msg('send',{peer:peer,body:body,image:image||''});$('m-body').value='';photo='';$('m-file').value='';$('m-status').textContent='Sent.';await loadThread()}catch(e){$('m-status').textContent=e.message}
   btns.forEach(function(b){b.disabled=false})}
 function messageTo(name){$('m-to').value=name;photo='';loadThread();$('c-msgs').scrollIntoView({behavior:'smooth'})}
 function when(t){return new Date(t).toLocaleString('en-US',{timeZone:'America/Chicago',weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}

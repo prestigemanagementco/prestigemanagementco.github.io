@@ -19,13 +19,13 @@
 <div id="in" class="flag" hidden>
 <div class="card"><h3>Call Desk</h3><p id="c-state" role="status"></p><p class="small" id="c-desk"></p><button class="btn solid" id="c-on" type="button">Pause my calls</button></div>
 <div class="card" id="c-mbox"><h3 id="c-mh">Missed Calls</h3><div id="c-missed"></div></div>
-<div class="card" id="c-msgs"><h3>Messages</h3><label>To<select id="m-to"></select></label><div id="m-thread" class="chat" aria-live="polite"></div><textarea id="m-body" rows="2" maxlength="1000" placeholder="Write a message" aria-label="Message"></textarea><label>Add a photo<input id="m-file" type="file" accept="image/*"></label><button class="btn solid" id="m-send" type="button">Send</button><p class="small" id="m-status" role="status"></p><p class="small">Customer replies are automatic and scripted.</p></div>
+<div class="card" id="c-msgs"><h3>Messages</h3><label>To<select id="m-to"></select></label><div id="m-thread" class="chat" aria-live="polite"></div><textarea id="m-body" rows="2" maxlength="1000" placeholder="Write a message" aria-label="Message"></textarea><label>Add a photo<input id="m-file" type="file" accept="image/*"></label><button class="btn solid" id="m-send" type="button">Send</button><p class="small" id="m-status" role="status"></p><p class="small">Customer replies are automatic, written by AI.</p></div>
 <div class="card" id="c-boss" hidden><h3>Customer Callers</h3><p>AI customers call your staff about business at random times while they are clocked in.</p><label>How often<select id="c-auto"><option value="15">Often (about every 15 minutes)</option><option value="30">Sometimes (about every 30 minutes)</option><option value="60">Now and then (about every hour)</option><option value="0">Off</option></select></label><label>Call someone now<select id="c-who"></select></label><button class="btn solid" id="c-send" type="button">Call now</button><p class="small" id="c-bs" role="status"></p></div>
 <h2>Call Log</h2><div class="rule"></div><div id="c-log"></div>
 </div>
 </section>
 <footer>PRESTIGE MANAGEMENT CO<br>PLAN &bull; MANAGE &bull; EXECUTE<br>&copy; 2026</footer>
 <script defer src="pmc-online.js?v=6"></script>
-<script defer src="calls.js?v=1"></script>
+<script defer src="calls.js?v=2"></script>
 </body>
 </html>
