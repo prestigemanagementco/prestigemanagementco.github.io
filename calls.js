@@ -30,35 +30,63 @@ function ring(yes){
 function stopRec(){if(rec){var r=rec;rec=null;r.onresult=r.onend=r.onerror=null;try{r.abort()}catch(e){}}}
 function quiet(){stopRec();if(window.speechSynthesis)speechSynthesis.cancel()}
 function hangLocal(text){quiet();live=null;hang=null;liveArea.replaceChildren();show();if(text)say(text)}
-/* Scripted caller: reacts to what the employee says, then moves to its next line. */
-function reaction(text,step){
-  var t=text.toLowerCase();
-  if(!t)return 'Hello? Are you still there?';
-  if(/\b(don'?t know|not sure|no idea|idk)\b/.test(t))return 'Okay. Can you find out and let me know? ';
-  if(/\bhold\b|one (moment|second|minute)|let me (check|look|see)/.test(t))return 'Sure, I can hold while you check. ';
-  if(/sorry|apolog/.test(t))return 'I appreciate the apology. ';
-  if(/\$|dollar|price|cost|free|\bfee\b|quote/.test(t))return 'Okay, I understand the pricing part. ';
-  if(/e-?mail|text me|phone number|your number|call you back|call me back/.test(t))return 'Sure, you can reach me that way. ';
-  if(/today|tonight|tomorrow|monday|tuesday|wednesday|thursday|friday|week|hour|minute|o'?clock|\b(am|pm)\b/.test(t))return 'Alright, I will hold you to that timing. ';
-  if(/^(no|nope|nah)\b|can'?t|cannot|not able|unavailable|not (here|in|available)/.test(t))return 'Oh. That is not what I hoped to hear. ';
-  if(/^(yes|yeah|yep|sure|absolutely|of course|definitely)\b|we can|i can|we do|we will|i will|i'?ll/.test(t))return 'Great, I am glad to hear that. ';
-  return step.react+' '}
+/* Scripted caller: stays on its one topic, answers questions, and only ends once the employee says they are done. */
+function brain(s){
+  var i=0,tries=0,wrap=false,n=0,f=s.facts||{},steps=s.steps;
+  var ACK=['Got it. ','Okay, thank you. ','Alright. '];
+  function ack(){return ACK[n++%ACK.length]}
+  function current(){return wrap?'Is there anything else you need from me, or are we all set?':steps[i].ask}
+  function topic(){return s.summary||s.open}
+  function answerTo(t){
+    if(/\bowner\b/.test(t))return 'I heard Joshua Samuel is the owner of PMC.';
+    var k=/colou?r/.test(t)?'colors':/how much|price|cost|budget|pay/.test(t)?'cost':/how many|what size|sizes/.test(t)?'many':/(your|ur) name|who (are|is) (you|this|calling)|name (do|should|goes|on)|what name|what.*called/.test(t)?'name':/number|e-?mail|reach you|contact/.test(t)?'contact':/\bwhen\b|what (day|time|date)|how soon|deadline/.test(t)?'when':/\bwhere\b|address|location/.test(t)?'where':/\bwhy\b|what.*for\b/.test(t)?'why':/\b(what|how)\b/.test(t)?'what':'';
+    return f[k]||topic()}
+  function advance(lead){tries=0;i++;if(i<steps.length)return {say:lead+steps[i].ask};wrap=true;return {say:lead+'That covers what I called about. Is there anything else you need from me?'}}
+  return function(text){
+    var t=text.toLowerCase().replace(/[\u2019]/g,"'").trim();
+    var idk=/\b(don'?t know|do not know|dont know|not sure|no idea|idk)\b/.test(t);
+    var again=/^(what|huh|sorry|pardon)\W*$|repeat|say (that|it) again|come again|(didn'?t|did not) (hear|catch|understand)/.test(t);
+    var lost=/(don'?t|do not|dont) (actually )?(know|understand) what|what('?s| is) (happening|going on)|what are you (talking|calling) about|what happened|what promise/.test(t);
+    var bye=/\b(bye|goodbye|good bye|all set|that'?s (all|it)|that is (all|it)|have a (good|great|nice|blessed))\b/.test(t);
+    var asks=!idk&&(/\?\s*$/.test(t)||/^(what|who|when|where|why|how|which|can (you|i)|could you|do you|did you|is (it|there|this)|are you|may i|would you|what'?s|who'?s)\b/.test(t)||/\b(what|who|when|where|why|how) (do|does|is|are|would|did|can|should|name|colou?r|time|day|many|much|size)\b/.test(t));
+    if(wrap){
+      if(bye||/^(no+|nope|nah)\b|we('?re| are) (good|done)|you('?re| are) (good|all set)|^(all good|nothing|thank)/.test(t))return {say:s.bye,done:true};
+      if(again)return {say:current()};
+      if(asks)return {say:answerTo(t)+' Anything else, or are we all set?'};
+      return {say:ack()+'Anything else, or are we all set?'}}
+    if(bye)return {say:s.bye,done:true};
+    if(lost)return {say:'Sorry, let me explain. '+topic()+' '+current()};
+    if(again)return {say:'Sure. '+(steps[i].again||current())};
+    if(/\bhold\b|one (moment|second|sec|minute)|let me (check|look|see|ask|find)|give me a/.test(t))return {say:'Of course, take your time. I will hold.'};
+    if(asks){var c=current().replace(/^(Great|And)[.,]? /,'');return {say:answerTo(t)+' So, '+c.charAt(0).toLowerCase()+c.slice(1)}}
+    var st=steps[i];
+    if(/\b(joshua|josh|owner|boss|manager)\b/.test(t)&&/\b(do|does|handle|handles|will|take|ask)\b/.test(t))return advance('Okay, please pass that along to them. ');
+    if(idk)return advance('That is okay, you can find out and follow up. ');
+    var no=/^(no+|nope|nah)\b|\bcan'?t\b|cannot|we (do not|don'?t)|not able/.test(t);
+    if(no&&st.type!=='any')return advance(st.no+' ');
+    var fits=st.type==='time'?/\d|today|tonight|tomorrow|morning|afternoon|evening|noon|night|day\b|week|month|hour|minute|soon|now|later|anytime|any time|o'?clock|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve/.test(t)
+      :st.type==='price'?/\d|dollar|free|buck|hundred|thousand|fifty|twenty|thirty|nothing|no charge/.test(t)
+      :st.type==='yes'?/\b(yes|yeah|ye|yea|yep|yup|sure|ok|okay|absolutely|of course|definitely|we can|i can|we will|i will|i'?ll|we'?ll|got you|bet)\b/.test(t)
+      :st.type==='motto'?/plan|manage|execute/.test(t):true;
+    if(!fits&&tries<1){tries++;return {say:(no?'I understand. ':'Sorry, I want to make sure I get this right. ')+st.again}}
+    if(!fits)return advance(st.type==='motto'?st.no+' ':'Okay, we can sort that part out later. ');
+    return advance(ack())}}
 function voiceFor(name){var v=window.speechSynthesis?speechSynthesis.getVoices().filter(function(x){return /^en/i.test(x.lang)}):[],n=0;for(var i=0;i<name.length;i++)n+=name.charCodeAt(i);return v.length?v[n%v.length]:null}
 async function take(c){
   if(live||busy)return;busy=true;ring(false);
   try{if(window.speechSynthesis)speechSynthesis.speak(new SpeechSynthesisUtterance(''));await rpc('ai_accept',{id:c.id})}catch(e){busy=false;say(e.message);return tick()}
   busy=false;live=c.id;ringArea.replaceChildren();
-  var s=c.script,id=c.id,i=-1,line='',replies=[],over=false,SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  var s=c.script,id=c.id,think=brain(s),line='',replies=[],over=false,SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   var chat=el('div',null,'chat'),status=el('p',null,'small'),input=el('textarea');
   input.rows=2;input.maxLength=600;input.placeholder=SR?'Talk, or type your reply':'Type your reply';input.setAttribute('aria-label','Your reply');
   function bubble(who,text){var p=el('p',text,who);chat.append(p);chat.scrollTop=chat.scrollHeight}
   function listen(){
     if(!SR||over||live!==id||rec)return;
-    var r=rec=new SR();r.lang='en-US';
-    r.onresult=function(e){input.value=e.results[0][0].transcript.slice(0,600);rec=null;reply()};
+    var r=rec=new SR(),wait=null,heard=input.value;r.lang='en-US';r.continuous=true;r.interimResults=true;
+    r.onresult=function(e){var t='';for(var k=0;k<e.results.length;k++)t+=e.results[k][0].transcript;input.value=(heard+' '+t).trim().slice(0,600);clearTimeout(wait);wait=setTimeout(function(){if(rec===r)reply()},2500)};
     r.onerror=function(){status.textContent='I did not catch that. Tap Talk, or type your reply.'};
-    r.onend=function(){rec=null;mic.textContent='Talk'};
-    try{r.start();mic.textContent='Listening...';status.textContent='Your turn. Speak now.'}catch(e){rec=null}}
+    r.onend=function(){clearTimeout(wait);rec=null;mic.textContent='Talk';if(input.value.trim()&&input.value!==heard)reply()};
+    try{r.start();mic.textContent='Listening...';status.textContent='Your turn. Speak, then pause.'}catch(e){rec=null}}
   function speak(text){
     line=text;bubble('them',text);
     if(!window.speechSynthesis)return listen();
@@ -68,12 +96,9 @@ async function take(c){
     if(over)return;over=true;stopRec();
     try{await rpc('ai_done',{id:id,replies:replies});end.textContent='Close';send.hidden=mic.hidden=input.hidden=true;status.textContent='Call ended. It was saved to the call log.';tick()}catch(e){over=false;status.textContent=e.message}}
   function reply(){
-    var t=input.value.trim();if(over||!t)return;quiet();input.value='';bubble('me',t);replies.push({q:line,a:t});
-    if(/repeat|say (that|it) again|pardon|come again|^what\??$|^huh/i.test(t))return speak(i<0?s.open:'I said: '+s.steps[i].ask);
-    var lead=i<0?'':reaction(t,s.steps[i]);i++;
-    if(i<s.steps.length)return speak(lead+s.steps[i].ask);
-    speak(lead+s.bye);finish()}
-  var mic=btn('Talk',function(){if(rec){stopRec();mic.textContent='Talk';return}if(window.speechSynthesis){line='';speechSynthesis.cancel()}listen()});
+    var t=input.value.trim();if(over||!t)return;quiet();mic.textContent='Talk';input.value='';bubble('me',t);replies.push({q:line,a:t});
+    var next=think(t);speak(next.say);if(next.done)finish()}
+  var mic=btn('Talk',function(){if(rec){stopRec();mic.textContent='Talk';return}if(window.speechSynthesis)speechSynthesis.cancel();listen()});
   mic.hidden=!SR;
   var send=btn('Reply',reply);
   var end=btn('Hang up',async function(){
