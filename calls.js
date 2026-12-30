@@ -115,7 +115,18 @@ function incoming(list){
     var d=el('div');d.append(el('h3','Customer'),el('p',c.caller+' is calling'),el('p',c.reason,'small'));
     d.append(btn('Accept',function(){take(c)},'btn accept'),btn('Decline',function(){declined[c.id]=1;shown=null;rpc('ai_decline',{id:c.id}).then(tick,function(){});incoming([])},'btn decline'));return d}));
   show()}
+function badge(n){Array.prototype.forEach.call(document.querySelectorAll('a[href="calls.html"]'),function(a){a.textContent=n?'Calls ('+n+' missed)':'Calls'})}
+function when(t){return new Date(t).toLocaleString('en-US',{timeZone:'America/Chicago',weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}
+function drawMissed(rows){
+  var list=rows.filter(function(c){return (c.status==='missed'||c.status==='declined')&&!c.handled});
+  $('c-mh').textContent=list.length?'Missed Calls ('+list.length+')':'Missed Calls';
+  var items=list.map(function(c){
+    var d=el('div',null,'task'),info=el('span');
+    info.append(el('b',c.caller),el('br'),el('small',(c.status==='declined'?'Declined':'Missed')+' \u00b7 '+when(c.created_at)+(boss&&c.staff?' \u00b7 for '+c.staff:'')),el('br'),el('small',c.reason));
+    d.append(info,btn('Clear',async function(){try{await rpc('save',{id:c.id,handled:true});tick()}catch(e){say(e.message)}}));return d});
+  $('c-missed').replaceChildren.apply($('c-missed'),items.length?items:[el('p','No missed calls.')])}
 function drawLog(rows){
+  drawMissed(rows);
   if($('c-log').contains(document.activeElement)&&document.activeElement.tagName==='TEXTAREA'){stamp=null;return}
   var cards=rows.filter(function(c){return c.status!=='ringing'&&c.status!=='active'}).map(function(c){
     var d=el('div',null,'card news');
@@ -137,10 +148,10 @@ var running=false,again=false;
 async function tick(){
   if(running){again=true;return}running=true;clearTimeout(timer);
   try{
-    if(!session()){if(live&&hang)hang();incoming([])}
+    if(!session()){if(live&&hang)hang();incoming([]);badge(0)}
     else{
       var r=await rpc('ring',{call:live||'',desk:paused?'off':'on'});boss=r.boss;
-      incoming(r.ringing);
+      incoming(r.ringing);badge(r.missed);
       if(page){
         $('c-desk').textContent=r.desk.length?'Available for calls: '+r.desk.join(', '):'No one is available for calls right now.';
         if(boss&&!setupDone)await setup();

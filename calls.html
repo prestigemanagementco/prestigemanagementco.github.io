@@ -18,6 +18,7 @@
 <div class="card narrow" id="locked" hidden><h3>Locked</h3><p>Log in as staff to open this page.</p><br><a class="btn solid" href="portal.html">Employee login</a></div>
 <div id="in" class="flag" hidden>
 <div class="card"><h3>Call Desk</h3><p id="c-state" role="status"></p><p class="small" id="c-desk"></p><button class="btn solid" id="c-on" type="button">Pause my calls</button></div>
+<div class="card" id="c-mbox"><h3 id="c-mh">Missed Calls</h3><div id="c-missed"></div></div>
 <div class="card" id="c-boss" hidden><h3>Customer Callers</h3><p>AI customers call your staff about business at random times while they are clocked in.</p><label>How often<select id="c-auto"><option value="15">Often (about every 15 minutes)</option><option value="30">Sometimes (about every 30 minutes)</option><option value="60">Now and then (about every hour)</option><option value="0">Off</option></select></label><label>Call someone now<select id="c-who"></select></label><button class="btn solid" id="c-send" type="button">Call now</button><p class="small" id="c-bs" role="status"></p></div>
 <h2>Call Log</h2><div class="rule"></div><div id="c-log"></div>
 </div>
