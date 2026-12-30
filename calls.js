@@ -24,6 +24,7 @@ async function aiAsk(payload){
   try{var r=await fetch(URL_+'/functions/v1/pmc-caller-ai',{method:'POST',signal:ac.signal,headers:{apikey:KEY,Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify(payload)});
     return r.ok?await r.json():null}catch(e){return null}finally{clearTimeout(timer_)}}
 var CLOSING=/\b(bye|goodbye|good bye|all set|that'?s (all|it)|that is (all|it)|have a (good|great|nice|blessed)|we'?re (done|good)|talk (to|with) you (later|soon))\b/i;
+var AI_NOTE='This is AI. Do not share private info. Google may use and review what you say or type here.';
 function say(t){if($('c-state'))$('c-state').textContent=t}
 var box=el('div',null,'callbox'),ringArea=el('div'),liveArea=el('div');
 box.hidden=true;box.setAttribute('role','dialog');box.setAttribute('aria-label','PMC call');box.append(ringArea,liveArea);document.body.append(box);
@@ -119,7 +120,7 @@ async function take(c){
     if(over){hangLocal('Call ended.');return tick()}
     quiet();if(input.value.trim()||!replies.length)replies.push({q:line,a:input.value.trim()});await finish();if(over){hangLocal('Call ended.');tick()}},'btn decline');
   hang=function(){over=true;hangLocal('Call ended.')};
-  liveArea.replaceChildren(el('h3','Customer'),el('p',c.caller+' \u00b7 '+c.reason,'small'),chat,input,mic,send,end,status);show();speak(s.open);tick()}
+  liveArea.replaceChildren(el('h3','Customer'),el('p',c.caller+' \u00b7 '+c.reason,'small'),chat,el('p',AI_NOTE,'small ai-note'),input,mic,send,end,status);show();speak(s.open);tick()}
 function incoming(list){
   list=list.filter(function(c){return !declined[c.id]});
   var key=list.map(function(c){return c.id}).join()+(live?'*':'');
@@ -138,6 +139,8 @@ async function loadContacts(){
   var first=Object.keys(contacts.unread)[0];sel.value=keep||first||contacts.callers[0].id}
 async function loadThread(){
   var peer=$('m-to').value;if(!peer)return;
+  var note=$('m-note');if(!note){note=el('p',AI_NOTE,'small ai-note');note.id='m-note';$('m-body').before(note)}
+  note.hidden=!(contacts&&contacts.callers.some(function(p){return p.id===peer}));
   var rows=await msg('thread',{peer:peer});if($('m-to').value!==peer)return;
   var t=$('m-thread'),who=$('m-to').selectedOptions[0].textContent.split(' \u00b7 ')[0].replace(/ \(\d+ new\)$/,'');
   t.replaceChildren.apply(t,rows.length?rows.map(function(m){
