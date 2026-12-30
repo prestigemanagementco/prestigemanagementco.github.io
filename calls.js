@@ -12,9 +12,9 @@ async function token(){
   if(!r.ok)return (session()||s).access_token;
   var n=await r.json();n.expires_at=n.expires_at||Math.floor(Date.now()/1000)+n.expires_in;
   if(session())sessionStorage.setItem(STORE,JSON.stringify(n));return n.access_token}
-async function rpc(op,a){
+async function rpc(op,a,fn){
   var t=await token();if(!t)throw Error('Log in again to use calls.');
-  var r=await fetch(URL_+'/rest/v1/rpc/pmc_call_staff',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify({op:op,a:a||{}})});
+  var r=await fetch(URL_+'/rest/v1/rpc/'+(fn||'pmc_call_staff'),{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify({op:op,a:a||{}})});
   var j=await r.json().catch(function(){return null});
   if(!r.ok)throw Error((j&&j.code==='P0001'&&j.message)||'Could not reach the call desk. Check your internet or log in again.');
   return j}
@@ -119,7 +119,34 @@ function incoming(list){
     var d=el('div');d.append(el('h3','Customer'),el('p',c.caller+' is calling'),el('p',c.reason,'small'));
     d.append(btn('Accept',function(){take(c)},'btn accept'),btn('Decline',function(){declined[c.id]=1;shown=null;rpc('ai_decline',{id:c.id}).then(tick,function(){});incoming([])},'btn decline'));return d}));
   show()}
-function badge(n){Array.prototype.forEach.call(document.querySelectorAll('a[href="calls.html"]'),function(a){a.textContent=n?'Calls ('+n+' missed)':'Calls'})}
+function badge(n,m){var x=[];if(n)x.push(n+' missed');if(m)x.push(m+' new');Array.prototype.forEach.call(document.querySelectorAll('a[href="calls.html"]'),function(a){a.textContent=x.length?'Calls ('+x.join(', ')+')':'Calls'})}
+var mstamp=null,contacts=null,photo='',shownPeer='';
+function msg(op,a){return rpc(op,a,'pmc_msg')}
+async function loadContacts(){
+  contacts=await msg('contacts');var sel=$('m-to'),keep=sel.value;
+  sel.replaceChildren.apply(sel,[['Customers',contacts.callers],['Staff',contacts.staff]].map(function(g){var o=el('optgroup');o.label=g[0];g[1].forEach(function(p){var u=contacts.unread[p.id],x=el('option',p.name+(p.topic?' \u00b7 '+p.topic:'')+(u?' ('+u+' new)':''));x.value=p.id;o.append(x)});return o}));
+  var first=Object.keys(contacts.unread)[0];sel.value=keep||first||contacts.callers[0].id}
+async function loadThread(){
+  var peer=$('m-to').value;if(!peer)return;
+  var rows=await msg('thread',{peer:peer});if($('m-to').value!==peer)return;
+  var t=$('m-thread'),who=$('m-to').selectedOptions[0].textContent.split(' \u00b7 ')[0].replace(/ \(\d+ new\)$/,'');
+  t.replaceChildren.apply(t,rows.length?rows.map(function(m){
+    var d=el('div',null,m.mine?'me':'them');d.append(el('small',(m.mine?'You':who)+' \u00b7 '+when(m.created_at)));
+    if(m.body)d.append(el('div',m.body));
+    if(m.image){var im=el('img');im.alt=m.image==='crest'?'PMC crest':'Photo';im.src=m.image==='crest'?'crest.jpg':/^data:image\/jpeg;base64,/.test(m.image)?m.image:'';im.onload=function(){t.scrollTop=t.scrollHeight};d.append(im)}
+    return d}):[el('p','No messages yet.')]);
+  t.scrollTop=t.scrollHeight}
+function shrink(file){return new Promise(function(done,fail){
+  var u=URL.createObjectURL(file),im=new Image();
+  im.onload=function(){var k=Math.min(1,1000/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);var g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);var q=.8,d=c.toDataURL('image/jpeg',q);while(d.length>580000&&q>.3){q-=.15;d=c.toDataURL('image/jpeg',q)}d.length>600000?fail(Error('That picture is too big.')):done(d)};
+  im.onerror=function(){fail(Error('That file is not a picture this device can open.'))};im.src=u})}
+async function sendMsg(image){
+  var peer=$('m-to').value,body=$('m-body').value.trim(),btns=[$('m-send')];
+  if(!body&&!image){$('m-status').textContent='Write a message or add a picture.';return}
+  btns.forEach(function(b){b.disabled=true});
+  try{await msg('send',{peer:peer,body:body,image:image||''});$('m-body').value='';photo='';$('m-file').value='';$('m-status').textContent='Sent.';await loadThread()}catch(e){$('m-status').textContent=e.message}
+  btns.forEach(function(b){b.disabled=false})}
+function messageTo(name){$('m-to').value=name;photo='';loadThread();$('c-msgs').scrollIntoView({behavior:'smooth'})}
 function when(t){return new Date(t).toLocaleString('en-US',{timeZone:'America/Chicago',weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}
 function drawMissed(rows){
   var list=rows.filter(function(c){return (c.status==='missed'||c.status==='declined')&&!c.handled});
@@ -127,7 +154,7 @@ function drawMissed(rows){
   var items=list.map(function(c){
     var d=el('div',null,'task'),info=el('span');
     info.append(el('b',c.caller),el('br'),el('small',(c.status==='declined'?'Declined':'Missed')+' \u00b7 '+when(c.created_at)+(boss&&c.staff?' \u00b7 for '+c.staff:'')),el('br'),el('small',c.reason));
-    d.append(info,btn('Clear',async function(){try{await rpc('save',{id:c.id,handled:true});tick()}catch(e){say(e.message)}}));return d});
+    d.append(info,btn('Message',function(){messageTo(c.caller)}),btn('Clear',async function(){try{await rpc('save',{id:c.id,handled:true});tick()}catch(e){say(e.message)}}));return d});
   $('c-missed').replaceChildren.apply($('c-missed'),items.length?items:[el('p','No missed calls.')])}
 function drawLog(rows){
   drawMissed(rows);
@@ -152,10 +179,11 @@ var running=false,again=false;
 async function tick(){
   if(running){again=true;return}running=true;clearTimeout(timer);
   try{
-    if(!session()){if(live&&hang)hang();incoming([]);badge(0)}
+    if(!session()){if(live&&hang)hang();incoming([]);badge(0,0)}
     else{
       var r=await rpc('ring',{call:live||'',desk:paused?'off':'on'});boss=r.boss;
-      incoming(r.ringing);badge(r.missed);
+      incoming(r.ringing);badge(r.missed,r.mail);
+      if(page&&r.mstamp!==mstamp){await loadContacts();await loadThread();mstamp=r.mstamp}
       if(page){
         $('c-desk').textContent=r.desk.length?'Available for calls: '+r.desk.join(', '):'No one is available for calls right now.';
         if(boss&&!setupDone)await setup();
@@ -169,6 +197,9 @@ if(page){
   label();
   $('c-on').onclick=function(){paused=!paused;sessionStorage.setItem('pmc_calls_paused',paused?'1':'');label();shown='';tick()};
   $('c-send').onclick=async function(){try{await rpc('ai_send',{person:$('c-who').value});$('c-bs').textContent='Calling now. It rings if they are logged in to PMC.';tick()}catch(e){$('c-bs').textContent=e.message}};
+  $('m-to').onchange=function(){photo='';$('m-file').value='';$('m-status').textContent='';loadThread().catch(function(e){$('m-status').textContent=e.message})};
+  $('m-send').onclick=function(){sendMsg(photo)};
+  $('m-file').onchange=async function(){photo='';if(!this.files[0])return;try{photo=await shrink(this.files[0]);$('m-status').textContent='Picture ready. Tap Send.'}catch(e){$('m-status').textContent=e.message}};
   $('c-auto').onchange=async function(){try{await rpc('auto',{minutes:+this.value});$('c-bs').textContent='Saved.'}catch(e){$('c-bs').textContent=e.message}};
 }
 window.addEventListener('beforeunload',function(e){if(live){e.preventDefault();e.returnValue=''}});
