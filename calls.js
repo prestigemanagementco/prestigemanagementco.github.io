@@ -46,16 +46,20 @@ function brain(s){
     var t=text.toLowerCase().replace(/[\u2019]/g,"'").trim();
     var idk=/\b(don'?t know|do not know|dont know|not sure|no idea|idk)\b/.test(t);
     var again=/^(what|huh|sorry|pardon)\W*$|repeat|say (that|it) again|come again|(didn'?t|did not) (hear|catch|understand)/.test(t);
-    var lost=/(don'?t|do not|dont) (actually )?(know|understand) what|what('?s| is) (happening|going on)|what are you (talking|calling) about|what happened|what promise/.test(t);
+    var specific=/colou?r|how much|price|cost|budget|how many|sizes?\b|(your|ur) name|who (are|is) (you|this|calling)|number|e-?mail|reach you|contact|\bwhen\b|what (day|time|date)|how soon|deadline|\bwhere\b|address|location|\bowner\b/.test(t);
+    var offer=/\b(let me|i'?ll|i will|i can|we can|we will|we'?ll) (\w+ )?(tell|explain)/.test(t);
+    var lost=!offer&&(/\bexplain\b|what('?s| is| was)? (happening|going on)|what are you (talking|calling) about|what happened|what promise|\b(confused|understand what)\b|more (info|information|details?)|start over|from the (beginning|top)/.test(t)
+      ||(!specific&&/\btell me\b|\bwhat\b.*\b(about|problem|issue|wrong|for|need|want)\W*$|what (is|was) (this|that|it|the)\b|what('?s| is| was) (the )?(crest|headquarters|hq|call|problem|issue)\b|^why\b|why (are|did) you/.test(t)));
     var bye=/\b(bye|goodbye|good bye|all set|that'?s (all|it)|that is (all|it)|have a (good|great|nice|blessed))\b/.test(t);
-    var asks=!idk&&(/\?\s*$/.test(t)||/^(what|who|when|where|why|how|which|can (you|i)|could you|do you|did you|is (it|there|this)|are you|may i|would you|what'?s|who'?s)\b/.test(t)||/\b(what|who|when|where|why|how) (do|does|is|are|would|did|can|should|name|colou?r|time|day|many|much|size)\b/.test(t));
+    var asks=!idk&&!offer&&!/^(what|how) about \w/.test(t)&&(/\btell me\b/.test(t)||/\?\s*$/.test(t)||/^(what|who|when|where|why|how|which|can (you|i)|could you|do you|did you|is (it|there|this)|are you|may i|would you|what'?s|who'?s)\b/.test(t)||/\b(what|who|when|where|why|how) (do|does|is|are|would|did|can|should|name|colou?r|time|day|many|much|size)\b/.test(t));
     if(wrap){
+      if(lost&&!bye){var w=f.why&&topic().indexOf(f.why)<0?' '+f.why:'';return {say:'Sure. '+topic()+w+' Anything else, or are we all set?'}}
       if(bye||/^(no+|nope|nah)\b|we('?re| are) (good|done)|you('?re| are) (good|all set)|^(all good|nothing|thank)/.test(t))return {say:s.bye,done:true};
       if(again)return {say:current()};
       if(asks)return {say:answerTo(t)+' Anything else, or are we all set?'};
       return {say:ack()+'Anything else, or are we all set?'}}
     if(bye)return {say:s.bye,done:true};
-    if(lost)return {say:'Sorry, let me explain. '+topic()+' '+current()};
+    if(lost){var why=f.why&&topic().indexOf(f.why)<0?' '+f.why:'';return {say:'Sure, let me explain. '+topic()+why+' '+(wrap?'Anything else, or are we all set?':'So, '+current().replace(/^(Great|And)[.,]? /,'').replace(/^(?!I\b)\w/,function(x){return x.toLowerCase()}))}}
     if(again)return {say:'Sure. '+(steps[i].again||current())};
     if(/\bhold\b|one (moment|second|sec|minute)|let me (check|look|see|ask|find)|give me a/.test(t))return {say:'Of course, take your time. I will hold.'};
     if(asks){var c=current().replace(/^(Great|And)[.,]? /,'');return {say:answerTo(t)+' So, '+c.charAt(0).toLowerCase()+c.slice(1)}}
